@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Espaço Meridian — CoWorking Médico</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --ink:      #141412;
+  --paper:    #F7F3EC;
+  --linen:    #EDE7DA;
+  --gold:     #B8965A;
+  --gold-lt:  #D4B483;
+  --slate:    #4A5568;
+  --moss:     #5C6B52;
+  --smoke:    #9DA8A0;
+  --white:    #FDFCF9;
+  --rule:     rgba(90,85,76,.12);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Instrument Sans',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .1s,width .25s,height .25s,background .25s;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(184,150,90,.45);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .18s ease,width .3s,height .3s,opacity .3s;
+}
+body:hover .cursor{opacity:1}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:32px 72px;
+  transition:background .4s,padding .35s,border-color .4s;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{
+  background:rgba(247,243,236,.95);
+  backdrop-filter:blur(16px);
+  padding:20px 72px;
+  border-bottom:1px solid var(--rule);
+}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:500;letter-spacing:.1em;
+  color:var(--white);text-decoration:none;
+  transition:color .3s;display:flex;flex-direction:column;line-height:1.1;
+}
+.logo span{font-size:9px;letter-spacing:.28em;text-transform:uppercase;font-family:'Instrument Sans',sans-serif;font-weight:300;opacity:.65}
+nav.scrolled .logo{color:var(--ink)}
+.nav-links{display:flex;gap:44px;list-style:none;align-items:center}
+.nav-links a{
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.7);text-decoration:none;
+  transition:color .3s;font-weight:400;
+}
+nav.scrolled .nav-links a{color:var(--slate)}
+.nav-links a:hover{color:var(--gold)}
+.nav-btn{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink);background:var(--gold);
+  border:none;padding:13px 32px;cursor:none;
+  transition:all .3s;
+}
+.nav-btn:hover{background:var(--ink);color:var(--white);transform:translateY(-1px)}
+
+/* ─── HERO ─── */
+.hero{
+  height:100vh;min-height:720px;
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:end;
+}
+.hero-visual{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(135deg, rgba(20,20,18,.72) 0%, rgba(20,20,18,.3) 55%, rgba(20,20,18,.65) 100%),
+    url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1800&q=85') center/cover no-repeat;
+}
+/* architectural grid overlay */
+.hero-grid-overlay{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(184,150,90,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184,150,90,.04) 1px, transparent 1px);
+  background-size:80px 80px;
+  pointer-events:none;
+}
+.hero-left{
+  position:relative;padding:0 72px 100px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  height:100%;
+}
+.hero-eyebrow{
+  font-size:9px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--gold);border-left:2px solid var(--gold);padding-left:14px;
+  margin-bottom:32px;
+  opacity:0;animation:slideUp .7s .4s forwards;
+}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(54px,6.5vw,92px);font-weight:300;line-height:.95;
+  color:var(--white);letter-spacing:-.02em;
+  opacity:0;animation:slideUp .9s .6s forwards;
+}
+.hero h1 em{display:block;font-style:italic;color:var(--gold-lt)}
+.hero h1 strong{font-weight:300;display:block}
+.hero-sub{
+  margin-top:36px;max-width:400px;
+  font-size:14px;line-height:1.85;color:rgba(255,255,255,.58);
+  font-weight:300;
+  opacity:0;animation:slideUp .7s .9s forwards;
+}
+.hero-actions{
+  margin-top:52px;display:flex;gap:16px;flex-wrap:wrap;
+  opacity:0;animation:slideUp .7s 1.1s forwards;
+}
+.btn-gold{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink);background:var(--gold);
+  border:none;padding:16px 44px;cursor:none;transition:all .3s;
+}
+.btn-gold:hover{background:var(--white);transform:translateY(-2px)}
+.btn-outline{
+  font-family:'Instrument Sans',sans-serif;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--white);background:transparent;
+  border:1px solid rgba(255,255,255,.35);padding:16px 44px;
+  cursor:none;transition:all .3s;text-decoration:none;display:inline-block;
+}
+.btn-outline:hover{border-color:var(--white);background:rgba(255,255,255,.07)}
+
+.hero-right{
+  position:relative;height:100%;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 72px 100px 0;
+  opacity:0;animation:fadeIn .8s 1.3s forwards;
+}
+.hero-stat-stack{display:flex;flex-direction:column;gap:0;align-items:flex-end}
+.h-stat{
+  display:flex;flex-direction:column;align-items:flex-end;
+  padding:24px 0;border-bottom:1px solid rgba(255,255,255,.1);width:220px;
+}
+.h-stat:first-child{border-top:1px solid rgba(255,255,255,.1)}
+.h-stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:56px;font-weight:300;color:var(--white);line-height:1;
+}
+.h-stat-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:4px}
+
+.hero-scroll-indicator{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-size:8px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(255,255,255,.3);
+  animation:fadeIn 1s 2s forwards;opacity:0;
+}
+.scroll-line{width:1px;height:52px;background:linear-gradient(to bottom,rgba(255,255,255,.3),transparent);animation:pulse-line 2s 2.2s infinite}
+
+/* ─── TICKER ─── */
+.ticker-band{background:var(--ink);padding:16px 0;overflow:hidden}
+.ticker-inner{display:flex;width:max-content;animation:ticker 35s linear infinite}
+.t-item{
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.28);padding:0 48px;white-space:nowrap;
+}
+.t-item b{color:var(--gold);font-weight:400;margin-right:48px}
+
+/* ─── SECTIONS ─── */
+section{padding:130px 72px}
+.label{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.label::before{content:'';display:block;width:28px;height:1px;background:var(--gold)}
+.h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(38px,4.8vw,68px);font-weight:300;line-height:1.05;
+  color:var(--ink);
+}
+.h2 em{font-style:italic;color:var(--moss)}
+
+/* ─── PROPOSTA ─── */
+.proposta{background:var(--white)}
+.proposta-grid{display:grid;grid-template-columns:1fr 1fr;gap:120px;align-items:center;margin-top:80px}
+.proposta-img-wrap{position:relative}
+.proposta-img-main{
+  width:100%;height:580px;object-fit:cover;
+  display:block;transition:transform .9s ease;
+}
+.proposta-img-wrap:hover .proposta-img-main{transform:scale(1.03)}
+.proposta-img-accent{
+  position:absolute;right:-40px;bottom:-40px;
+  width:220px;height:280px;object-fit:cover;
+  border:6px solid var(--white);
+  box-shadow:0 24px 60px rgba(20,20,18,.18);
+  transition:transform .6s ease;
+}
+.proposta-img-wrap:hover .proposta-img-accent{transform:translate(-4px,-4px)}
+.proposta-caption{
+  position:absolute;top:28px;left:28px;
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.65);background:rgba(20,20,18,.45);
+  padding:8px 14px;backdrop-filter:blur(6px);
+}
+.proposta-text .h2{margin-bottom:36px}
+.proposta-text p{font-size:14px;line-height:1.95;color:var(--slate);font-weight:300;margin-bottom:18px;max-width:480px}
+.proposta-list{list-style:none;margin-top:36px;display:flex;flex-direction:column;gap:16px}
+.proposta-list li{
+  display:flex;gap:14px;align-items:flex-start;
+  font-size:13px;color:var(--slate);font-weight:300;line-height:1.6;
+}
+.proposta-list li::before{
+  content:'✦';color:var(--gold);font-size:9px;margin-top:4px;flex-shrink:0;
+}
+
+/* ─── ESPAÇOS ─── */
+.espacos{background:var(--paper)}
+.espacos-intro{max-width:600px;margin-bottom:72px}
+.espacos-intro p{font-size:14px;line-height:1.9;color:var(--slate);font-weight:300;margin-top:20px}
+.espacos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.esp-card{
+  background:var(--white);overflow:hidden;
+  position:relative;cursor:none;
+}
+.esp-card-img{
+  width:100%;height:260px;object-fit:cover;
+  transition:transform .8s ease;filter:saturate(.85);
+}
+.esp-card:hover .esp-card-img{transform:scale(1.07);filter:saturate(1)}
+.esp-card-body{padding:36px 32px}
+.esp-card-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:60px;font-weight:300;
+  color:var(--linen);line-height:1;margin-bottom:16px;
+  transition:color .3s;
+}
+.esp-card:hover .esp-card-num{color:rgba(184,150,90,.15)}
+.esp-card-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:400;color:var(--ink);margin-bottom:10px;
+}
+.esp-card-desc{font-size:13px;line-height:1.75;color:var(--smoke);font-weight:300}
+.esp-card-tag{
+  display:inline-flex;margin-top:24px;
+  font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(184,150,90,.35);
+  padding:6px 14px;transition:all .3s;
+}
+.esp-card:hover .esp-card-tag{background:var(--gold);color:var(--ink)}
+.esp-card-bar{
+  position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .5s ease;
+}
+.esp-card:hover .esp-card-bar{transform:scaleX(1)}
+
+/* ─── PLANOS ─── */
+.planos{background:var(--ink);position:relative;overflow:hidden}
+.planos::after{
+  content:'MERIDIAN';
+  position:absolute;right:-60px;top:50%;transform:translateY(-50%) rotate(90deg);
+  font-family:'Cormorant Garamond',serif;
+  font-size:160px;font-weight:300;letter-spacing:.08em;
+  color:rgba(255,255,255,.025);pointer-events:none;white-space:nowrap;
+}
+.planos .label{color:rgba(184,150,90,.7)}
+.planos .h2{color:var(--white)}
+.planos .h2 em{color:var(--gold-lt)}
+.planos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:64px}
+.plano-card{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06);
+  padding:52px 40px;
+  transition:background .35s,border-color .35s;
+  position:relative;cursor:none;
+}
+.plano-card.featured{
+  background:var(--gold);border-color:var(--gold);
+}
+.plano-card:not(.featured):hover{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(184,150,90,.3);
+}
+.plano-badge{
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink);background:var(--white);
+  padding:5px 12px;display:inline-block;margin-bottom:28px;
+}
+.plano-card:not(.featured) .plano-badge{color:var(--gold);background:transparent;border:1px solid rgba(184,150,90,.3);padding:5px 12px}
+.plano-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:36px;font-weight:400;color:var(--white);margin-bottom:8px;
+}
+.plano-card.featured .plano-name{color:var(--ink)}
+.plano-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:64px;font-weight:300;color:var(--white);line-height:1;
+}
+.plano-card.featured .plano-price{color:var(--ink)}
+.plano-price sup{font-size:22px;vertical-align:super;font-weight:400}
+.plano-price span{font-size:14px;font-family:'Instrument Sans',sans-serif;font-weight:300;opacity:.6}
+.plano-period{font-size:11px;color:rgba(255,255,255,.35);margin-top:4px;margin-bottom:36px}
+.plano-card.featured .plano-period{color:rgba(20,20,18,.55)}
+.plano-divider{height:1px;background:rgba(255,255,255,.08);margin-bottom:32px}
+.plano-card.featured .plano-divider{background:rgba(20,20,18,.12)}
+.plano-features{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:40px}
+.plano-features li{
+  font-size:13px;color:rgba(255,255,255,.55);font-weight:300;
+  display:flex;gap:12px;align-items:flex-start;line-height:1.5;
+}
+.plano-card.featured .plano-features li{color:rgba(20,20,18,.75)}
+.plano-features li::before{content:'—';color:var(--gold);font-size:10px;flex-shrink:0;margin-top:2px}
+.plano-card.featured .plano-features li::before{color:rgba(20,20,18,.4)}
+.btn-plano{
+  width:100%;padding:16px;
+  font-family:'Instrument Sans',sans-serif;
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  cursor:none;border:none;transition:all .3s;
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);
+}
+.btn-plano:hover{background:var(--gold);color:var(--ink)}
+.plano-card.featured .btn-plano{background:var(--ink);color:var(--white)}
+.plano-card.featured .btn-plano:hover{background:rgba(20,20,18,.85)}
+
+/* ─── DIFERENCIAIS ─── */
+.diferenciais{background:var(--paper)}
+.dif-layout{display:grid;grid-template-columns:1fr 1.1fr;gap:100px;align-items:start;margin-top:72px}
+.dif-img{
+  position:relative;
+}
+.dif-img-main{width:100%;height:680px;object-fit:cover;display:block}
+.dif-img-float{
+  position:absolute;top:60px;right:-50px;
+  width:200px;padding:28px;background:var(--ink);
+}
+.dif-img-float-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:52px;font-weight:300;color:var(--gold);line-height:1;
+}
+.dif-img-float-text{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:6px}
+.dif-right{padding-top:20px}
+.dif-right .h2{margin-bottom:20px}
+.dif-right .intro-p{font-size:14px;line-height:1.9;color:var(--slate);font-weight:300;margin-bottom:52px;max-width:460px}
+.dif-items{display:flex;flex-direction:column;gap:0}
+.dif-item{
+  padding:28px 0;border-bottom:1px solid var(--rule);
+  display:grid;grid-template-columns:40px 1fr;gap:24px;align-items:start;
+  transition:padding-left .3s;cursor:none;
+}
+.dif-item:first-child{border-top:1px solid var(--rule)}
+.dif-item:hover{padding-left:8px}
+.dif-icon{
+  width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--rule);
+  transition:border-color .3s,background .3s;
+  flex-shrink:0;
+}
+.dif-item:hover .dif-icon{border-color:var(--gold);background:rgba(184,150,90,.07)}
+.dif-icon svg{width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.dif-text h4{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:400;color:var(--ink);margin-bottom:6px;
+}
+.dif-text p{font-size:13px;line-height:1.7;color:var(--smoke);font-weight:300}
+
+/* ─── DEPOIMENTOS ─── */
+.depoimentos{background:var(--linen)}
+.dep-layout{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:64px}
+.dep-card{
+  background:var(--white);padding:52px 40px;
+  position:relative;overflow:hidden;
+  transition:transform .3s;cursor:none;
+}
+.dep-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:2px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;transition:transform .5s;
+}
+.dep-card:hover::before{transform:scaleX(1)}
+.dep-card:hover{transform:translateY(-4px)}
+.dep-q{
+  font-family:'Cormorant Garamond',serif;
+  font-size:88px;color:var(--linen);line-height:.75;margin-bottom:20px;
+}
+.dep-stars{color:var(--gold);font-size:11px;letter-spacing:2px;margin-bottom:18px}
+.dep-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;line-height:1.75;color:var(--slate);font-style:italic;font-weight:300;
+}
+.dep-sep{width:32px;height:1px;background:var(--gold);margin:28px 0}
+.dep-name{font-size:13px;font-weight:500;color:var(--ink)}
+.dep-role{font-size:10px;letter-spacing:.1em;color:var(--smoke);margin-top:3px;text-transform:uppercase}
+.dep-cta{
+  grid-column:1/-1;background:var(--ink);
+  padding:52px 56px;display:flex;align-items:center;justify-content:space-between;
+}
+.dep-cta-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,3vw,44px);font-weight:300;color:var(--white);
+}
+.dep-cta-text em{font-style:italic;color:var(--gold-lt)}
+
+/* ─── LOCALIZAÇÃO ─── */
+.localizacao{background:var(--white);padding:130px 0 0}
+.loc-header{padding:0 72px 72px}
+.loc-map{
+  width:100%;height:520px;object-fit:cover;
+  display:block;filter:saturate(.7) brightness(.9);
+  position:relative;
+}
+.loc-overlay{
+  position:relative;overflow:hidden;
+}
+.loc-overlay::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to right, rgba(247,243,236,.9) 0%, rgba(247,243,236,0) 45%);
+  pointer-events:none;
+}
+.loc-info{
+  position:absolute;top:0;bottom:0;left:0;width:40%;
+  display:flex;align-items:center;
+  padding:64px 72px;z-index:1;
+}
+.loc-info-inner{}
+.loc-items{display:flex;flex-direction:column;gap:28px;margin-top:36px}
+.loc-item{display:flex;gap:16px;align-items:flex-start}
+.loc-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--rule)}
+.loc-icon svg{width:14px;height:14px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.loc-item-text strong{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;font-weight:400}
+.loc-item-text span{font-size:13px;color:var(--slate);font-weight:300;line-height:1.6}
+
+/* ─── FORMULÁRIO ─── */
+.form-section{background:var(--paper)}
+.form-inner{
+  display:grid;grid-template-columns:1fr 1.1fr;gap:100px;
+  align-items:start;margin-top:72px;
+}
+.form-left .h2{margin-bottom:24px}
+.form-left p{font-size:14px;line-height:1.9;color:var(--slate);font-weight:300;max-width:380px;margin-bottom:40px}
+.form-left-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-left-imgs img{width:100%;height:180px;object-fit:cover;transition:transform .6s;filter:grayscale(15%)}
+.form-left-imgs img:hover{transform:scale(1.03);filter:grayscale(0%)}
+.form-box{background:var(--white);padding:52px}
+.form-box h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:400;color:var(--ink);margin-bottom:36px;
+}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f-group{margin-bottom:20px}
+.f-group label{
+  display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--moss);margin-bottom:8px;
+}
+.f-group input,.f-group select,.f-group textarea{
+  width:100%;padding:14px 16px;
+  background:var(--paper);
+  border:1px solid rgba(92,107,82,.2);
+  font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--ink);
+  outline:none;transition:border .25s,background .25s;
+  appearance:none;
+}
+.f-group input:focus,.f-group select:focus,.f-group textarea:focus{
+  border-color:var(--gold);background:var(--white);
+}
+.f-group textarea{resize:none;height:110px}
+.f-group select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%235C6B52' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;
+}
+.btn-submit{
+  width:100%;padding:18px;
+  background:var(--ink);color:var(--white);
+  border:none;font-family:'Instrument Sans',sans-serif;
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  cursor:none;transition:all .3s;
+}
+.btn-submit:hover{background:var(--gold);color:var(--ink)}
+.form-note{font-size:11px;color:var(--smoke);text-align:center;margin-top:14px}
+
+/* ─── PARCEIROS ─── */
+.parceiros{
+  background:var(--ink);padding:72px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.parceiros .label{justify-content:center}
+.parceiros-row{
+  display:flex;gap:64px;flex-wrap:wrap;justify-content:center;align-items:center;
+  margin-top:48px;
+}
+.parceiro{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:300;color:rgba(255,255,255,.18);
+  letter-spacing:.06em;transition:color .3s;cursor:none;
+}
+.parceiro:hover{color:rgba(255,255,255,.5)}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(255,255,255,.05);
+  padding:88px 72px 44px;
+}
+.footer-top{
+  display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:72px;
+  padding-bottom:64px;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.footer-brand{}
+.footer-brand .logo{color:var(--white);margin-bottom:20px;font-size:24px}
+.footer-brand p{font-size:13px;color:rgba(255,255,255,.3);font-weight:300;line-height:1.8;max-width:280px}
+.f-col h5{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.f-col ul{list-style:none}
+.f-col li{margin-bottom:12px}
+.f-col a{font-size:13px;color:rgba(255,255,255,.35);text-decoration:none;font-weight:300;transition:color .2s}
+.f-col a:hover{color:var(--white)}
+.footer-bottom{
+  padding-top:32px;display:flex;justify-content:space-between;align-items:center;
+}
+.footer-bottom p{font-size:11px;color:rgba(255,255,255,.18)}
+.socials{display:flex;gap:24px}
+.socials a{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.25);text-decoration:none;transition:color .2s}
+.socials a:hover{color:var(--gold)}
+
+/* ─── MODAL ─── */
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:9990;
+  background:rgba(20,20,18,.88);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;
+}
+.modal-bg.open{display:flex}
+.modal-box{
+  background:var(--paper);padding:60px;max-width:520px;width:90%;
+  position:relative;animation:modalPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-x{
+  position:absolute;top:22px;right:22px;
+  background:none;border:none;cursor:none;
+  font-size:18px;color:var(--smoke);transition:color .2s;
+}
+.modal-x:hover{color:var(--ink)}
+.modal-box h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;font-weight:300;color:var(--ink);margin-bottom:6px;
+}
+.modal-box>p{font-size:13px;color:var(--smoke);margin-bottom:36px}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:44px;right:44px;z-index:9999;
+  background:var(--ink);padding:20px 32px;
+  transform:translateY(16px);opacity:0;
+  transition:all .4s cubic-bezier(.34,1.2,.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast b{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;font-weight:400}
+.toast span{font-size:13px;color:rgba(255,255,255,.7);font-weight:300}
+
+/* ─── ANIMATIONS ─── */
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes pulse-line{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes modalPop{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .75s ease,transform .75s ease}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .75s ease,transform .75s ease}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+@media(max-width:960px){
+  nav,section,footer{padding-left:24px;padding-right:24px}
+  nav{padding:22px 24px}
+  nav.scrolled{padding:16px 24px}
+  .hero{grid-template-columns:1fr;padding:0 24px 72px}
+  .hero-right,.hero-scroll-indicator{display:none}
+  .proposta-grid,.dif-layout,.form-inner,.footer-top{grid-template-columns:1fr;gap:48px}
+  .espacos-grid,.planos-grid,.dep-layout{grid-template-columns:1fr}
+  .proposta-img-accent{display:none}
+  .loc-info{position:static;width:100%;padding:48px 24px}
+  .loc-overlay::after{display:none}
+  .loc-map{height:300px}
+  .dep-cta{flex-direction:column;gap:28px}
+  .nav-links{display:none}
+  .parceiros{padding:48px 24px}
+  .parceiros-row{gap:32px}
+  body{cursor:auto}
+  .cursor,.cursor-ring{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">
+    Meridian
+    <span>CoWorking Médico</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#espacos">Espaços</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#diferenciais">Diferenciais</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <button class="nav-btn" onclick="openModal()">Agendar Visita</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-visual"></div>
+  <div class="hero-grid-overlay"></div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">Espaço Meridian — Jardins, São Paulo</div>
+    <h1>
+      <strong>O consultório</strong>
+      <em>que você sempre</em>
+      <strong>imaginou.</strong>
+    </h1>
+    <p class="hero-sub">Espaços projetados exclusivamente para médicos. Infraestrutura completa, endereço premium e comunidade de especialistas — sem os custos de uma clínica própria.</p>
+    <div class="hero-actions">
+      <button class="btn-gold" onclick="openModal()">Conhecer Planos</button>
+      <a href="#espacos" class="btn-outline">Ver os Espaços</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-stat-stack">
+      <div class="h-stat">
+        <div class="h-stat-num">320m²</div>
+        <div class="h-stat-label">Área Total</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat-num">18</div>
+        <div class="h-stat-label">Consultórios</div>
+      </div>
+      <div class="h-stat">
+        <div class="h-stat-num">40+</div>
+        <div class="h-stat-label">Especialidades</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    Scroll
+    <span class="scroll-line"></span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-band">
+  <div class="ticker-inner">
+    <span class="t-item"><b>✦</b>Consultórios Privativos</span>
+    <span class="t-item"><b>✦</b>Sala de Procedimentos</span>
+    <span class="t-item"><b>✦</b>Recepção Dedicada</span>
+    <span class="t-item"><b>✦</b>Prontuário Digital</span>
+    <span class="t-item"><b>✦</b>Endereço Fiscal</span>
+    <span class="t-item"><b>✦</b>Networking Médico</span>
+    <span class="t-item"><b>✦</b>Sala de Espera Premium</span>
+    <span class="t-item"><b>✦</b>Arquivo Físico</span>
+    <span class="t-item"><b>✦</b>Consultórios Privativos</span>
+    <span class="t-item"><b>✦</b>Sala de Procedimentos</span>
+    <span class="t-item"><b>✦</b>Recepção Dedicada</span>
+    <span class="t-item"><b>✦</b>Prontuário Digital</span>
+    <span class="t-item"><b>✦</b>Endereço Fiscal</span>
+    <span class="t-item"><b>✦</b>Networking Médico</span>
+    <span class="t-item"><b>✦</b>Sala de Espera Premium</span>
+    <span class="t-item"><b>✦</b>Arquivo Físico</span>
+  </div>
+</div>
+
+<!-- PROPOSTA -->
+<section class="proposta" id="sobre">
+  <p class="label reveal">Nossa Proposta</p>
+  <div class="proposta-grid">
+    <div class="proposta-img-wrap reveal-left">
+      <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&q=85" alt="Espaço Meridian" class="proposta-img-main" loading="lazy"/>
+      <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=500&q=80" alt="Detalhe" class="proposta-img-accent" loading="lazy"/>
+      <div class="proposta-caption">Unidade Jardins — São Paulo, SP</div>
+    </div>
+    <div class="proposta-text reveal-right" style="transition-delay:.15s">
+      <p class="label" style="margin-bottom:16px">Conceito</p>
+      <h2 class="h2">Medicina exercida<br/>com <em>liberdade</em><br/>e prestígio.</h2>
+      <p>O Meridian nasce da compreensão de que grandes médicos merecem grandes espaços. Criamos um ambiente onde você pratica sua especialidade com total estrutura e identidade — sem amarras burocráticas ou custos fixos de uma clínica própria.</p>
+      <p>Cada detalhe foi pensado para o profissional de saúde: do layout dos consultórios à experiência do paciente ao chegar.</p>
+      <ul class="proposta-list">
+        <li>Contrato flexível — por hora, dia, semana ou mês</li>
+        <li>Endereço premium nos Jardins para uso profissional e fiscal</li>
+        <li>Recepcionista treinada para atendimento médico</li>
+        <li>Sistema de agendamento online integrado ao seu perfil</li>
+        <li>Comunidade exclusiva de médicos residentes</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ESPAÇOS -->
+<section class="espacos" id="espacos">
+  <div class="espacos-intro">
+    <p class="label reveal">Os Espaços</p>
+    <h2 class="h2 reveal">Ambientes<br/><em>desenhados</em><br/>para cada necessidade.</h2>
+    <p class="reveal" style="transition-delay:.1s">Da primeira consulta ao procedimento mais complexo — temos o espaço certo para cada momento da sua prática médica.</p>
+  </div>
+  <div class="espacos-grid">
+    <div class="esp-card reveal">
+      <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=700&q=80" alt="Consultório Standard" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">01</div>
+        <div class="esp-card-name">Consultório Standard</div>
+        <p class="esp-card-desc">18m² completamente equipados: maca, mesa, cadeiras, lavatório, ar condicionado, internet fibra e iluminação clínica profissional.</p>
+        <span class="esp-card-tag">A partir de R$ 80 / hora</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+    <div class="esp-card reveal" style="transition-delay:.1s">
+      <img src="https://images.unsplash.com/photo-1581056771107-24ca5f033842?w=700&q=80" alt="Consultório Premium" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">02</div>
+        <div class="esp-card-name">Consultório Premium</div>
+        <p class="esp-card-desc">26m² com acabamento refinado, sala de espera privativa, armário de prontuários e vista privilegiada para a Av. Brasil.</p>
+        <span class="esp-card-tag">A partir de R$ 130 / hora</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+    <div class="esp-card reveal" style="transition-delay:.2s">
+      <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=700&q=80" alt="Sala de Procedimentos" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">03</div>
+        <div class="esp-card-name">Sala de Procedimentos</div>
+        <p class="esp-card-desc">34m² equipada para procedimentos ambulatoriais, com foco cirúrgico, autoclave, maca elétrica e sistema de aspiração.</p>
+        <span class="esp-card-tag">A partir de R$ 220 / hora</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+    <div class="esp-card reveal" style="transition-delay:.3s">
+      <img src="https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=700&q=80" alt="Sala de Reuniões" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">04</div>
+        <div class="esp-card-name">Sala de Reuniões</div>
+        <p class="esp-card-desc">Para laudos, teleconsultas, atendimento multidisciplinar ou reuniões com equipes. Capacidade para 8 pessoas, com TV 65" e videoconferência.</p>
+        <span class="esp-card-tag">A partir de R$ 60 / hora</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+    <div class="esp-card reveal" style="transition-delay:.4s">
+      <img src="https://images.unsplash.com/photo-1560472355-536de3962603?w=700&q=80" alt="Lounge Médico" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">05</div>
+        <div class="esp-card-name">Lounge Médico</div>
+        <p class="esp-card-desc">Espaço exclusivo para residentes entre atendimentos: café, internet, revistas especializadas e uma rede de colegas de todas as especialidades.</p>
+        <span class="esp-card-tag">Incluso em todos os planos</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+    <div class="esp-card reveal" style="transition-delay:.5s">
+      <img src="https://images.unsplash.com/photo-1504439468489-c8920d796a29?w=700&q=80" alt="Sala de Imagem" class="esp-card-img" loading="lazy"/>
+      <div class="esp-card-body">
+        <div class="esp-card-num">06</div>
+        <div class="esp-card-name">Sala de Imagem</div>
+        <p class="esp-card-desc">Ultrassom de última geração disponível por agendamento. Ideal para ginecologistas, cardiologistas, reumatologistas e clínicos gerais.</p>
+        <span class="esp-card-tag">A partir de R$ 180 / hora</span>
+      </div>
+      <div class="esp-card-bar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANOS -->
+<section class="planos" id="planos">
+  <p class="label reveal">Planos e Valores</p>
+  <h2 class="h2 reveal">Escolha o formato<br/><em>ideal</em> para você.</h2>
+  <div class="planos-grid">
+    <!-- Avulso -->
+    <div class="plano-card reveal">
+      <div class="plano-badge">Flexível</div>
+      <div class="plano-name">Avulso</div>
+      <div class="plano-price"><sup>R$</sup>80<span>/hora</span></div>
+      <div class="plano-period">Consultório Standard · Sem fidelidade</div>
+      <div class="plano-divider"></div>
+      <ul class="plano-features">
+        <li>Acesso ao consultório por hora</li>
+        <li>Recepcionista compartilhada</li>
+        <li>Wi-Fi fibra óptica</li>
+        <li>Acesso ao Lounge Médico</li>
+        <li>Endereço para correspondência</li>
+        <li>Agendamento online</li>
+      </ul>
+      <button class="btn-plano" onclick="openModal()">Começar agora</button>
+    </div>
+    <!-- Residente FEATURED -->
+    <div class="plano-card featured reveal" style="transition-delay:.1s">
+      <div class="plano-badge">Mais Popular</div>
+      <div class="plano-name">Residente</div>
+      <div class="plano-price"><sup>R$</sup>1.890<span>/mês</span></div>
+      <div class="plano-period">20h mensais · Contrato trimestral</div>
+      <div class="plano-divider"></div>
+      <ul class="plano-features">
+        <li>20 horas em consultório Standard</li>
+        <li>Recepcionista exclusiva no seu horário</li>
+        <li>Endereço fiscal nos Jardins</li>
+        <li>Perfil no site do Meridian</li>
+        <li>Prontuário eletrônico incluso</li>
+        <li>2 horas em Sala de Procedimentos</li>
+        <li>Acesso ilimitado ao Lounge</li>
+      </ul>
+      <button class="btn-plano" onclick="openModal()">Escolher Residente</button>
+    </div>
+    <!-- Premium -->
+    <div class="plano-card reveal" style="transition-delay:.2s">
+      <div class="plano-badge">Alto Volume</div>
+      <div class="plano-name">Premium</div>
+      <div class="plano-price"><sup>R$</sup>4.200<span>/mês</span></div>
+      <div class="plano-period">Uso ilimitado · Contrato mensal</div>
+      <div class="plano-divider"></div>
+      <ul class="plano-features">
+        <li>Consultório Premium exclusivo</li>
+        <li>Recepcionista dedicada em período integral</li>
+        <li>Endereço fiscal + sala comercial virtual</li>
+        <li>4 horas mensais em Sala de Procedimentos</li>
+        <li>Telefone com ramal próprio</li>
+        <li>Prioridade em Sala de Imagem</li>
+        <li>Participação em eventos do Meridian</li>
+      </ul>
+      <button class="btn-plano" onclick="openModal()">Escolher Premium</button>
+    </div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section class="diferenciais" id="diferenciais">
+  <div class="dif-layout">
+    <div class="dif-img reveal-left">
+      <img src="https://images.unsplash.com/photo-1497366412874-3415097a27e7?w=900&q=85" alt="Estrutura Meridian" class="dif-img-main" loading="lazy"/>
+      <div class="dif-img-float">
+        <div class="dif-img-float-num">98%</div>
+        <div class="dif-img-float-text">Taxa de satisfação<br/>dos residentes</div>
+      </div>
+    </div>
+    <div class="dif-right reveal-right" style="transition-delay:.15s">
+      <p class="label">Por que o Meridian</p>
+      <h2 class="h2">Mais que um espaço.<br/><em>Uma comunidade</em><br/>de excelência.</h2>
+      <p class="intro-p">Pensamos em tudo para que você foque no que realmente importa: seus pacientes.</p>
+      <div class="dif-items">
+        <div class="dif-item">
+          <div class="dif-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div class="dif-text">
+            <h4>Localização Estratégica</h4>
+            <p>Nos Jardins, a região com maior concentração de clínicas e planos de saúde premium de São Paulo. Fácil acesso e estacionamento próprio.</p>
+          </div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="dif-text">
+            <h4>Flexibilidade Real</h4>
+            <p>Agende com até 1 hora de antecedência. Cancele sem burocracia. Escale ou reduza seu uso conforme sua demanda clínica.</p>
+          </div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="dif-text">
+            <h4>Rede de Especialistas</h4>
+            <p>Faça parte de uma comunidade multidisciplinar. Referências, interconsultas e parcerias nascem naturalmente no Lounge Médico.</p>
+          </div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+          </div>
+          <div class="dif-text">
+            <h4>Tecnologia Integrada</h4>
+            <p>Prontuário eletrônico, telemedicina, assinatura digital e painel de gestão de agenda — tudo num único sistema, incluso no plano.</p>
+          </div>
+        </div>
+        <div class="dif-item">
+          <div class="dif-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="dif-text">
+            <h4>Conformidade Total</h4>
+            <p>Estrutura homologada pelo CFM. Contrato de locação de salas clínicas em conformidade com as normas do Conselho Regional.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section class="depoimentos" id="depoimentos">
+  <p class="label reveal">Residentes falam</p>
+  <h2 class="h2 reveal">O que dizem os<br/><em>médicos do Meridian.</em></h2>
+  <div class="dep-layout">
+    <div class="dep-card reveal">
+      <div class="dep-q">"</div>
+      <div class="dep-stars">★★★★★</div>
+      <p class="dep-text">Reduzi meus custos fixos em 60% e ainda ganhei um endereço muito mais nobre para receber meus pacientes. O Meridian transformou minha prática clínica.</p>
+      <div class="dep-sep"></div>
+      <div class="dep-name">Dr. Henrique Borges</div>
+      <div class="dep-role">Cardiologista · CRM-SP 178432</div>
+    </div>
+    <div class="dep-card reveal" style="transition-delay:.1s">
+      <div class="dep-q">"</div>
+      <div class="dep-stars">★★★★★</div>
+      <p class="dep-text">A estrutura é impecável. Meus pacientes chegam e ficam impressionados com a recepção e os consultórios. Parece uma clínica particular de alto padrão — porque é.</p>
+      <div class="dep-sep"></div>
+      <div class="dep-name">Dra. Camila Rezende</div>
+      <div class="dep-role">Dermatologista · CRM-SP 201567</div>
+    </div>
+    <div class="dep-card reveal" style="transition-delay:.2s">
+      <div class="dep-q">"</div>
+      <div class="dep-stars">★★★★★</div>
+      <p class="dep-text">O que mais me surpreendeu foi a comunidade. Já fiz mais de 15 referências com colegas do Meridian. O networking aqui é genuíno e acontece naturalmente.</p>
+      <div class="dep-sep"></div>
+      <div class="dep-name">Dr. Rafael Teixeira</div>
+      <div class="dep-role">Neurologista · CRM-SP 195344</div>
+    </div>
+    <div class="dep-cta reveal">
+      <div class="dep-cta-text">Mais de <em>140 médicos</em><br/>já escolheram o Meridian.</div>
+      <button class="btn-gold" onclick="openModal()">Quero conhecer →</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOCALIZAÇÃO -->
+<section class="localizacao" id="localizacao">
+  <div class="loc-header">
+    <p class="label reveal">Onde estamos</p>
+    <h2 class="h2 reveal">No coração<br/><em>dos Jardins.</em></h2>
+  </div>
+  <div class="loc-overlay">
+    <img src="https://images.unsplash.com/photo-1577086664693-894d8405334a?w=1600&q=80" alt="Jardins São Paulo" class="loc-map" loading="lazy"/>
+    <div class="loc-info">
+      <div class="loc-info-inner">
+        <div class="label">Endereço</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--ink);line-height:1.2;margin-bottom:8px">Av. Brasil, 1847<br/><em style="font-style:italic;color:var(--moss)">Jardins</em></h3>
+        <div class="loc-items">
+          <div class="loc-item">
+            <div class="loc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+            <div class="loc-item-text"><strong>Horário</strong><span>Seg–Sex: 7h às 22h<br/>Sáb: 8h às 18h</span></div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+            <div class="loc-item-text"><strong>Estacionamento</strong><span>Valet e garagem própria<br/>incluso no plano Residente</span></div>
+          </div>
+          <div class="loc-item">
+            <div class="loc-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="loc-item-text"><strong>Metrô</strong><span>Linha 2 – Estação Consolação<br/>7 minutos a pé</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULÁRIO -->
+<section class="form-section" id="contato">
+  <p class="label reveal">Fale Conosco</p>
+  <div class="form-inner">
+    <div class="form-left reveal-left">
+      <h2 class="h2">Agende sua<br/><em>visita guiada.</em></h2>
+      <p>Venha conhecer o Meridian pessoalmente. Nosso time irá apresentar cada espaço, esclarecer dúvidas e criar uma proposta sob medida para a sua especialidade.</p>
+      <div class="form-left-imgs">
+        <img src="https://images.unsplash.com/photo-1504439468489-c8920d796a29?w=500&q=80" alt="Espaço 1" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=500&q=80" alt="Espaço 2" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1581056771107-24ca5f033842?w=500&q=80" alt="Espaço 3" loading="lazy"/>
+        <img src="https://images.unsplash.com/photo-1497366412874-3415097a27e7?w=500&q=80" alt="Espaço 4" loading="lazy"/>
+      </div>
+    </div>
+    <div class="form-box reveal-right" style="transition-delay:.15s">
+      <h3>Solicitar Visita</h3>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Nome</label>
+          <input type="text" id="f-nome" placeholder="Dr(a). Nome Completo"/>
+        </div>
+        <div class="f-group">
+          <label>CRM</label>
+          <input type="text" id="f-crm" placeholder="CRM-SP 000000"/>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Especialidade</label>
+          <select id="f-esp">
+            <option value="">Selecione</option>
+            <option>Cardiologia</option>
+            <option>Dermatologia</option>
+            <option>Neurologia</option>
+            <option>Ortopedia</option>
+            <option>Ginecologia / Obstetrícia</option>
+            <option>Pediatria</option>
+            <option>Endocrinologia</option>
+            <option>Oftalmologia</option>
+            <option>Psiquiatria</option>
+            <option>Oncologia</option>
+            <option>Clínica Geral</option>
+            <option>Outra</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Interesse</label>
+          <select id="f-plano">
+            <option value="">Plano de interesse</option>
+            <option>Avulso</option>
+            <option>Residente</option>
+            <option>Premium</option>
+            <option>Ainda não sei</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label>Telefone / WhatsApp</label>
+          <input type="tel" id="f-tel" placeholder="(11) 00000-0000"/>
+        </div>
+        <div class="f-group">
+          <label>Data preferencial</label>
+          <input type="date" id="f-data"/>
+        </div>
+      </div>
+      <div class="f-group">
+        <label>Mensagem (opcional)</label>
+        <textarea id="f-msg" placeholder="Conte um pouco sobre como você pretende usar o espaço..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitForm()">Solicitar Visita Guiada</button>
+      <p class="form-note">Respondemos em até 2 horas em dias úteis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PARCEIROS -->
+<div class="parceiros">
+  <p class="label">Convênios &amp; Parceiros</p>
+  <div class="parceiros-row">
+    <span class="parceiro">Unimed</span>
+    <span class="parceiro">Bradesco Saúde</span>
+    <span class="parceiro">Amil</span>
+    <span class="parceiro">SulAmérica</span>
+    <span class="parceiro">Porto Seguro</span>
+    <span class="parceiro">iClinic</span>
+    <span class="parceiro">CFM</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo" style="color:var(--white);margin-bottom:20px;display:flex">
+        Meridian
+        <span>CoWorking Médico</span>
+      </a>
+      <p>Espaços projetados para médicos que não abrem mão de qualidade, identidade e liberdade na prática clínica. Jardins, São Paulo.</p>
+    </div>
+    <div class="f-col">
+      <h5>Espaços</h5>
+      <ul>
+        <li><a href="#">Consultório Standard</a></li>
+        <li><a href="#">Consultório Premium</a></li>
+        <li><a href="#">Sala de Procedimentos</a></li>
+        <li><a href="#">Sala de Reuniões</a></li>
+        <li><a href="#">Lounge Médico</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h5>Meridian</h5>
+      <ul>
+        <li><a href="#">Sobre o Projeto</a></li>
+        <li><a href="#">Planos</a></li>
+        <li><a href="#">Residentes</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Trabalhe Conosco</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h5>Contato</h5>
+      <ul>
+        <li><a href="#">(11) 3100-8800</a></li>
+        <li><a href="#">oi@meridian.com.br</a></li>
+        <li><a href="#">Av. Brasil, 1847 — Jardins</a></li>
+        <li><a href="#">Segunda a Sábado</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Espaço Meridian. Todos os direitos reservados.</p>
+    <div class="socials">
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" onclick="handleOverlay(event)">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <h2>Agende sua<br/><em style="font-style:italic;color:var(--moss)">visita guiada</em></h2>
+    <p>Preencha seus dados e entraremos em contato em até 2 horas.</p>
+    <div class="f-row">
+      <div class="f-group">
+        <label>Nome</label>
+        <input type="text" id="m-nome" placeholder="Dr(a). Nome"/>
+      </div>
+      <div class="f-group">
+        <label>Especialidade</label>
+        <select id="m-esp">
+          <option value="">Selecione</option>
+          <option>Cardiologia</option>
+          <option>Dermatologia</option>
+          <option>Neurologia</option>
+          <option>Ortopedia</option>
+          <option>Ginecologia</option>
+          <option>Pediatria</option>
+          <option>Outra</option>
+        </select>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>WhatsApp</label>
+      <input type="tel" id="m-tel" placeholder="(11) 00000-0000"/>
+    </div>
+    <div class="f-group">
+      <label>Plano de Interesse</label>
+      <select id="m-plano">
+        <option value="">Selecione</option>
+        <option>Avulso</option>
+        <option>Residente</option>
+        <option>Premium</option>
+        <option>Ainda não sei</option>
+      </select>
+    </div>
+    <button class="btn-submit" onclick="submitModal()">Confirmar Solicitação</button>
+    <p class="form-note" style="margin-top:12px">Seus dados estão seguros conosco.</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <b>✓ Solicitação Recebida</b>
+  <span>Entraremos em contato em breve. Obrigado!</span>
+</div>
+
+<script>
+/* Cursor */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
+document.querySelectorAll('a,button,[class*="card"],[class*="item"]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='18px';cur.style.height='18px';cur.style.background='transparent';cur.style.border='1.5px solid var(--gold)';ring.style.opacity='0'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';cur.style.background='var(--gold)';cur.style.border='none';ring.style.opacity='1'});
+});
+
+/* Nav scroll */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60));
+
+/* Reveal */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}});
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>io.observe(el));
+
+/* Modal */
+function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+function handleOverlay(e){if(e.target===document.getElementById('modal'))closeModal()}
+
+/* Toast */
+function showToast(){
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+function submitModal(){
+  const n=document.getElementById('m-nome').value;
+  const e=document.getElementById('m-esp').value;
+  if(!n||!e){alert('Por favor, preencha nome e especialidade.');return}
+  closeModal();setTimeout(showToast,350);
+}
+
+function submitForm(){
+  const n=document.getElementById('f-nome').value;
+  const e=document.getElementById('f-esp').value;
+  if(!n||!e){alert('Por favor, preencha nome e especialidade.');return}
+  showToast();
+  ['f-nome','f-crm','f-tel','f-msg'].forEach(id=>document.getElementById(id).value='');
+  ['f-esp','f-plano'].forEach(id=>document.getElementById(id).selectedIndex=0);
+}
+</script>
+</body>
+</html>
